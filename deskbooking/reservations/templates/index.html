@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rezerwacja Biurek</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-start: #0f0c29;
+            --bg-gradient-mid: #302b63;
+            --bg-gradient-end: #24243e;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent: #6c63ff;
+            --accent-hover: #5a52e0;
+            --accent-glow: rgba(108, 99, 255, 0.4);
+            --success: #00d9a5;
+            --error: #ff6b6b;
+            --warning: #ffa726;
+            --row-hover: rgba(108, 99, 255, 0.15);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --input-border: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(108, 99, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(0, 217, 165, 0.06) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-2%, -2%) rotate(3deg); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            box-shadow: 0 10px 40px var(--accent-glow);
+        }
+
+        h1 {
+            color: var(--text-primary);
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .filter-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .filter-title {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group input {
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.3);
+        }
+
+        .filter-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--accent), #8b83ff);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 1fr 140px 140px;
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .table-header span {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .desk-list {
+            list-style: none;
+        }
+
+        .desk-item {
+            display: grid;
+            grid-template-columns: 1fr 140px 140px;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+
+        .desk-item:last-child {
+            border-bottom: none;
+        }
+
+        .desk-item:hover {
+            background: var(--row-hover);
+        }
+
+        .desk-item.occupied {
+            opacity: 0.7;
+        }
+
+        .desk-code {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .desk-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(0, 217, 165, 0.2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .desk-icon.occupied {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 167, 38, 0.2));
+        }
+
+        .desk-name {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .desk-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.available {
+            background: var(--success);
+        }
+
+        .status-dot.occupied {
+            background: var(--error);
+            animation: none;
+        }
+
+        .status-dot.unknown {
+            background: var(--warning);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-text.available {
+            color: var(--success);
+        }
+
+        .status-text.occupied {
+            color: var(--error);
+        }
+
+        .status-text.unknown {
+            color: var(--warning);
+        }
+
+        .reserve-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--accent), #8b83ff);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .reserve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+            background: linear-gradient(135deg, var(--accent-hover), #7a72ff);
+        }
+
+        .reserve-btn:active {
+            transform: translateY(0);
+        }
+
+        .reserve-btn.disabled {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .empty-state {
+            padding: 60px 30px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .info-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: rgba(255, 167, 38, 0.1);
+            border: 1px solid rgba(255, 167, 38, 0.3);
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .info-banner-icon {
+            font-size: 24px;
+        }
+
+        .info-banner-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 700px) {
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+            .filter-btn {
+                grid-column: span 2;
+            }
+            .table-header, .desk-item {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .table-header span:not(:first-child) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">🖥️</div>
+            <h1>Rezerwacja Biurek</h1>
+            <p class="subtitle">Wybierz datę i godziny, aby sprawdzić dostępność</p>
+        </div>
+
+        <div class="filter-card">
+            <div class="filter-title">🔍 Sprawdź dostępność</div>
+            <form method="get" class="filter-form">
+                <div class="filter-group">
+                    <label for="date">📅 Data</label>
+                    <input type="date" id="date" name="date" value="{{ selected_date }}" required>
+                </div>
+                <div class="filter-group">
+                    <label for="start_time">🕐 Od</label>
+                    <input type="time" id="start_time" name="start_time" value="{{ selected_start }}" required>
+                </div>
+                <div class="filter-group">
+                    <label for="end_time">🕐 Do</label>
+                    <input type="time" id="end_time" name="end_time" value="{{ selected_end }}" required>
+                </div>
+                <button type="submit" class="filter-btn">Szukaj</button>
+            </form>
+        </div>
+
+        {% if not has_filter %}
+        <div class="info-banner">
+            <span class="info-banner-icon">💡</span>
+            <span class="info-banner-text">Wybierz datę i godziny powyżej, aby zobaczyć które biurka są dostępne.</span>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="table-header">
+                <span>Biurko</span>
+                <span>Status</span>
+                <span>Akcja</span>
+            </div>
+            
+            {% if desk_availability %}
+            <ul class="desk-list">
+                {% for item in desk_availability %}
+                <li class="desk-item {% if not item.is_available %}occupied{% endif %}">
+                    <div class="desk-code">
+                        <div class="desk-icon {% if not item.is_available %}occupied{% endif %}">🪑</div>
+                        <span class="desk-name">{{ item.desk.code }}</span>
+                    </div>
+                    <div class="desk-status">
+                        {% if has_filter %}
+                            {% if item.is_available %}
+                                <span class="status-dot available"></span>
+                                <span class="status-text available">Dostępne</span>
+                            {% else %}
+                                <span class="status-dot occupied"></span>
+                                <span class="status-text occupied">Zajęte</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="status-dot unknown"></span>
+                            <span class="status-text unknown">Wybierz termin</span>
+                        {% endif %}
+                    </div>
+                    {% if item.is_available %}
+                        <a href="{% url 'reservations:reserve_desk' item.desk.code %}{% if has_filter %}?date={{ selected_date }}&start_time={{ selected_start }}&end_time={{ selected_end }}{% endif %}" class="reserve-btn">
+                            Rezerwuj →
+                        </a>
+                    {% else %}
+                        <span class="reserve-btn disabled">Niedostępne</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>Brak biurek w systemie</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <p class="footer">© 2025 DeskBooking System</p>
+    </div>
+</body>
+</html>
